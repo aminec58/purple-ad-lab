@@ -1,0 +1,99 @@
+<!--
+  Scenario 5 : chemin vers Domain Admin, collecte BloodHound / SharpHound (T1087.002, T1069.002, T1482)
+  A ajouter dans /var/ossec/etc/rules/local_rules.xml sur le SIEM.
+
+  Contexte observe en S20 (collecte SharpHound -c All sur CLIENT01 par j.dupont, le 18/12) :
+  - sans regle dediee, seules des regles generiques de niveau 3 sortent (92032, 67027) ;
+  - sur DC01, la collecte laisse trois traces nettes : des 4799 par j.dupont sur tous les
+    groupes Builtin en moins d'une seconde, des 5145 sur IPC$ (srvsvc, wkssvc, winreg,
+    NETLOGON) et des 1644 LDAP signes PURPLELAB\j.dupont qui demandent nTSecurityDescriptor ;
+  - la collecte depuis Kali (bloodhound-python, 02/12) donne les memes 4799 et 5145.
+
+  Parents reperes dans le ruleset 4.14 :
+  - 4799 et 5145 : audit reussi du canal Security, donc 60103 (aucune regle native dessus) ;
+  - 1644 : canal Directory Service, severite INFORMATION, donc 60009 ;
+  - Sysmon 1 : 61603, mais les regles 92031, 92032 et 92052 peuvent la capter avant.
+
+  Le zip et le cache .bin ne sont pas vus par Wazuh (Sysmon ne journalise pas la creation
+  de .zip / .bin dans C:\Users\Public) : c'est la chasse Velociraptor qui les cherche.
+
+  100150 : binaire SharpHound execute (OriginalFileName, survit au renommage)
+  100151 : ligne de commande de collecte SharpHound (binaire renomme ou recompile)
+  100152 : groupe local du DC enumere (4799) par un compte utilisateur
+  100153 : rafale de 4799 par le meme compte = enumeration BloodHound
+  100154 : acces a un pipe RPC de IPC$ (5145) par un compte utilisateur
+  100155 : rafale d'acces aux pipes RPC par le meme compte depuis la meme IP
+  100156 : requete LDAP d'un compte utilisateur qui lit les ACL (nTSecurityDescriptor)
+  100157 : lecture du compte leurre adm-sauvegarde (4662 via sa SACL)
+  100158 a 100159 : reserves
+-->
+<group name="purplelab,path-to-da,bloodhound,">
+
+  <rule id="100150" level="12">
+    <if_sid>61603, 92031, 92032, 92052</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)sharphound</field>
+    <description>SharpHound execute par $(win.eventdata.user) : $(win.eventdata.commandLine)</description>
+    <mitre><id>T1087.002</id></mitre>
+  </rule>
+
+  <rule id="100151" level="12">
+    <if_sid>61603, 92031, 92032, 92052</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\s|^)(-c|--collectionmethods?|-collectionmethods?)\s+(all|dconly|default|session|loggedon|acl|group|trusts|objectprops|container|localadmin|rdp|dcom|psremote|computeronly)\b</field>
+    <description>Ligne de commande de collecte BloodHound par $(win.eventdata.user) : $(win.eventdata.image)</description>
+    <mitre><id>T1087.002</id></mitre>
+  </rule>
+
+  <rule id="100152" level="3">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4799$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <description>Groupe local $(win.eventdata.targetUserName) enumere par $(win.eventdata.subjectUserName)</description>
+    <mitre><id>T1069.001</id></mitre>
+  </rule>
+
+  <rule id="100153" level="12" frequency="4" timeframe="20">
+    <if_matched_sid>100152</if_matched_sid>
+    <same_field>win.eventdata.subjectUserName</same_field>
+    <description>Enumeration des groupes locaux de $(win.system.computer) par $(win.eventdata.subjectUserName) - collecte BloodHound probable</description>
+    <mitre><id>T1069.001</id><id>T1087.002</id></mitre>
+  </rule>
+
+  <rule id="100154" level="3">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^5145$</field>
+    <field name="win.eventdata.shareName" type="pcre2">(?i)IPC\$$</field>
+    <field name="win.eventdata.relativeTargetName" type="pcre2">(?i)^(samr|srvsvc|lsarpc|wkssvc|winreg|netlogon)$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <description>Pipe RPC $(win.eventdata.relativeTargetName) ouvert par $(win.eventdata.subjectUserName) depuis $(win.eventdata.ipAddress)</description>
+    <mitre><id>T1087.002</id></mitre>
+  </rule>
+
+  <rule id="100155" level="10" frequency="4" timeframe="20">
+    <if_matched_sid>100154</if_matched_sid>
+    <same_field>win.eventdata.subjectUserName</same_field>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <description>Rafale d'appels RPC (SAMR, SRVSVC, WKSSVC, WINREG) par $(win.eventdata.subjectUserName) depuis $(win.eventdata.ipAddress) - collecte BloodHound probable</description>
+    <mitre><id>T1087.002</id><id>T1049</id></mitre>
+  </rule>
+
+  <rule id="100156" level="10">
+    <if_sid>60009</if_sid>
+    <field name="win.system.eventID">^1644$</field>
+    <field name="win.eventdata.data" type="pcre2">(?i)nTSecurityDescriptor.*,\s*[^,\s]+\\[^,$\s]+$</field>
+    <description>Lecture LDAP des ACL du domaine par un compte utilisateur (1644 nTSecurityDescriptor) - collecte BloodHound probable</description>
+    <mitre><id>T1087.002</id></mitre>
+  </rule>
+
+  <!-- Leurre : compte desactive adm-sauvegarde (config/ad/s20-leurre-acl.ps1), SACL lecture pour
+       Tout le monde. Personne n'a de raison de le lire : un 4662 dessus = enumeration de l'AD.
+       objectName = objectGUID du leurre, a mettre a jour si le compte est recree. -->
+  <rule id="100157" level="12">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.objectName" type="pcre2">(?i)d4a9546a-6404-4a6e-8edf-452e0fcf1a1b</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <description>Compte leurre adm-sauvegarde lu par $(win.eventdata.subjectUserName) - enumeration de l'AD (BloodHound probable)</description>
+    <mitre><id>T1087.002</id></mitre>
+  </rule>
+
+</group>

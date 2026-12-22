@@ -1,0 +1,185 @@
+title: BloodHound - execution de SharpHound
+id: 7de36def-31a5-4d3c-85a9-370144715728
+status: experimental
+description: |
+  Creation de processus dont le nom de fichier d'origine contient SharpHound, ou
+  dont l'image s'appelle SharpHound.exe. OriginalFileName survit au renommage du
+  binaire, d'ou les deux conditions.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+author: aminec58
+date: 2026-12-18
+tags:
+  - attack.discovery
+  - attack.t1087.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_name:
+    OriginalFileName|contains: 'SharpHound'
+  selection_image:
+    Image|endswith: '\SharpHound.exe'
+  condition: 1 of selection_*
+falsepositives:
+  - Collecte BloodHound autorisee lors d'un audit interne
+level: high
+---
+title: BloodHound - ligne de commande de collecte
+id: f04b4924-5121-472a-934c-bf0025632167
+status: experimental
+description: |
+  Ligne de commande qui porte les options de collecte de SharpHound ou d'un
+  binaire renomme ou recompile (-c All, -c DCOnly, --CollectionMethods,
+  --ZipFileName, --Stealth).
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+author: aminec58
+date: 2026-12-18
+tags:
+  - attack.discovery
+  - attack.t1087.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains:
+      - ' -c All'
+      - ' -c DCOnly'
+      - ' --CollectionMethods'
+      - ' -CollectionMethod'
+      - ' --ZipFileName'
+      - ' --Stealth'
+  condition: selection
+falsepositives:
+  - Quasi aucun
+level: high
+---
+title: BloodHound - enumeration des groupes locaux d'un controleur de domaine
+id: 637f22a8-2f42-414c-9477-95df090affc6
+status: experimental
+description: |
+  Rafale d'evenements 4799 (groupe local enumere) par le meme compte utilisateur,
+  plus de 3 en 20 secondes. SharpHound et bloodhound-python interrogent tous les
+  groupes Builtin du DC en moins d'une seconde.
+references:
+  - https://attack.mitre.org/techniques/T1069/001/
+  - https://attack.mitre.org/techniques/T1087/002/
+author: aminec58
+date: 2026-12-18
+tags:
+  - attack.discovery
+  - attack.t1069.001
+  - attack.t1087.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4799
+  filter:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter | count() by SubjectUserName > 3
+  timeframe: 20s
+falsepositives:
+  - Outils d'administration qui listent les groupes (lusrmgr, scripts d'inventaire)
+level: high
+---
+title: BloodHound - rafale d'appels RPC sur IPC$
+id: b10b15f5-7ab6-41a6-8e68-3387fbe6600a
+status: experimental
+description: |
+  Plus de 3 acces en 20 secondes aux pipes RPC de IPC$ (5145 : samr, srvsvc,
+  lsarpc, wkssvc, winreg, NETLOGON) par le meme compte utilisateur depuis la
+  meme IP. C'est l'enumeration des sessions et des administrateurs locaux de
+  la collecte BloodHound.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+  - https://attack.mitre.org/techniques/T1049/
+author: aminec58
+date: 2026-12-18
+tags:
+  - attack.discovery
+  - attack.t1087.002
+  - attack.t1049
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5145
+    ShareName|endswith: 'IPC$'
+    RelativeTargetName:
+      - 'samr'
+      - 'srvsvc'
+      - 'lsarpc'
+      - 'wkssvc'
+      - 'winreg'
+      - 'NETLOGON'
+  filter:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter | count() by SubjectUserName, IpAddress > 3
+  timeframe: 20s
+falsepositives:
+  - Consoles d'administration et outils d'inventaire qui ouvrent ces pipes en rafale
+level: medium
+---
+title: BloodHound - lecture LDAP des ACL du domaine par un compte utilisateur
+id: 78aba86e-e336-402c-b356-aecabb38e5cc
+status: experimental
+description: |
+  Requete LDAP journalisee par l'evenement 1644 (canal Directory Service, service
+  ldap_debug dans Sigma) qui demande l'attribut nTSecurityDescriptor, emise par un
+  compte qui n'est pas un compte machine. Necessite les seuils de diagnostic LDAP
+  abaisses sur le DC.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+author: aminec58
+date: 2026-12-18
+tags:
+  - attack.discovery
+  - attack.t1087.002
+logsource:
+  product: windows
+  service: ldap_debug
+detection:
+  selection:
+    EventID: 1644
+    Data|contains: 'nTSecurityDescriptor'
+  filter:
+    Data|re: '\$$'
+  condition: selection and not filter
+falsepositives:
+  - Console Utilisateurs et ordinateurs AD ouverte sur l'onglet Securite
+  - Outils d'audit d'ACL (PingCastle)
+level: medium
+---
+title: BloodHound - lecture du compte leurre adm-sauvegarde
+id: 3b8e5a1c-9d47-4f26-b0c3-6a52e7d19f84
+status: experimental
+description: |
+  Evenement 4662 (acces a un objet d'annuaire) sur le compte leurre
+  adm-sauvegarde, desactive et porteur d'une SACL de lecture pour Tout le monde.
+  Aucun usage legitime ne lit cet objet : toute lecture vient d'une enumeration
+  de l'annuaire, meme apres suppression du chemin d'attaque.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+author: aminec58
+date: 2026-12-22
+tags:
+  - attack.discovery
+  - attack.t1087.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    ObjectName|contains: 'd4a9546a-6404-4a6e-8edf-452e0fcf1a1b'
+  filter:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter
+falsepositives:
+  - Outil d'audit ou de sauvegarde de l'annuaire qui parcourt tous les objets
+level: high
