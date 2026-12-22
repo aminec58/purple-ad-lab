@@ -1,6 +1,6 @@
 # Durcissement Active Directory
 
-Ce fichier regroupe les durcissements du lab, scénario par scénario. Les quatre premiers ont été appliqués puis vérifiés au rejeu : la détection se déclenche et l'attaque est bloquée ou limitée. Le détail de chaque rejeu, avec les captures, est dans les docs de [`docs/03-scenarios/`](../docs/03-scenarios/). Les faiblesses de départ sont posées par [`config/ad/setup-vulns.ps1`](../config/ad/setup-vulns.ps1).
+Ce fichier regroupe les durcissements du lab, scénario par scénario. Les cinq premiers ont été appliqués puis vérifiés au rejeu : la détection se déclenche et l'attaque est bloquée ou limitée. Le détail de chaque rejeu, avec les captures, est dans les docs de [`docs/03-scenarios/`](../docs/03-scenarios/). Les faiblesses de départ sont posées par [`config/ad/setup-vulns.ps1`](../config/ad/setup-vulns.ps1).
 
 Entre deux scénarios, je reviens à l'AD vulnérable, puisque chaque scénario a besoin de sa faiblesse. Ces mesures ne sont donc pas toutes en place en même temps aujourd'hui. Elles seront reposées ensemble dans l'état durci final.
 
@@ -10,7 +10,7 @@ Entre deux scénarios, je reviens à l'AD vulnérable, puisque chaque scénario 
 | 2 | AS-REP roasting | Pré-authentification rétablie, double réinitialisation, compte leurre | Seul le leurre répond, `a.roux:Password1` refusé |
 | 3 | Kerberoasting | AES seul et mot de passe aléatoire de 32 caractères sur les comptes à SPN, compte leurre à SPN | Tickets en AES, environ 240 fois plus lents à casser, anciens mots de passe refusés |
 | 4 | Pass-the-Hash | Mot de passe administrateur local unique par poste, `LocalAccountTokenFilterPolicy` à 0 | L'ancien condensat ne donne plus accès à CLIENT02 |
-| 5 | Chemin vers Domain Admin | Prévu : nettoyage des ACL, délégation, tiering | Pas encore joué |
+| 5 | Chemin vers Domain Admin | GenericAll de Helpdesk retiré, délégation de `svc-web` supprimée, compte non délégable, leurre | Détection et leurre déclenchés, la chasse ne trouve plus le chemin |
 
 ## Scénario 1 : politique de mots de passe et verrouillage
 
@@ -90,9 +90,9 @@ reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v LocalA
 
 Enfin, rien à faire pour LSASS : Windows 11 protège sa mémoire par défaut et `sekurlsa::logonpasswords` a échoué. La lecture du SAM, elle, reste possible pour un administrateur local, d'où l'importance du mot de passe unique.
 
-## Scénario 5 : mesures prévues
+## Scénario 5 : ACL et délégation (chemin vers Domain Admin)
 
-Le scénario n'est pas encore joué, ces mesures ne sont donc ni appliquées ni vérifiées. Elles répondent aux deux faiblesses restantes de `setup-vulns.ps1` : le groupe `Helpdesk` a `GenericAll` sur `svc-web`, et `svc-web` a une délégation contrainte avec transition de protocole vers `cifs/DC01`.
+Le chemin que BloodHound dessine tient à deux faiblesses de `setup-vulns.ps1` : le groupe `Helpdesk` a `GenericAll` sur `svc-web`, et `svc-web` a une délégation contrainte avec transition de protocole vers `cifs/DC01`. Le script [`s20-remediation-path-to-da.ps1`](s20-remediation-path-to-da.ps1) corrige les deux, et avec `-Verifier` il relève seulement l'état. Je l'ai appliqué sur DC01 le 22 décembre. Sur DC01 :
 
 ```powershell
 # Retirer le droit du groupe Helpdesk sur svc-web
@@ -101,6 +101,13 @@ dsacls (Get-ADUser svc-web).DistinguishedName /R "PURPLELAB\Helpdesk"
 # Supprimer la délégation de svc-web vers le DC
 Set-ADAccountControl svc-web -TrustedToAuthForDelegation $false
 Set-ADUser svc-web -Clear 'msDS-AllowedToDelegateTo'
+
+# Interdire qu'on délègue au nom de ce compte
+Set-ADAccountControl svc-web -AccountNotDelegated $true
 ```
 
-À compléter après le scénario : vérification avec BloodHound qu'aucun chemin ne subsiste, comptes à privilèges marqués comme non délégables, et séparation des comptes d'administration par niveau.
+Sans l'ACE, un membre de Helpdesk ne peut plus réinitialiser le mot de passe de `svc-web`. Sans délégation, même si le compte tombait, il ne permettrait plus de demander un ticket pour `cifs/DC01` au nom de l'Administrateur. Après le script, `msDS-AllowedToDelegateTo` est vide, `TrustedToAuthForDelegation` est à False et `AccountNotDelegated` à True.
+
+Supprimer le chemin supprime aussi le signal que la détection surveillait. J'ai donc posé un leurre, le compte désactivé `adm-sauvegarde` avec une SACL de lecture ([`config/ad/s20-leurre-acl.ps1`](../config/ad/s20-leurre-acl.ps1)). Au rejeu, la règle `100157` s'est déclenchée alors que le chemin n'existait plus.
+
+Pistes générales, pas toutes appliquées dans le lab. Revoir régulièrement les ACL et les délégations de l'annuaire, avec BloodHound côté défense : les mêmes chemins que l'attaquant verrait, mais lus avant lui. Mettre les comptes à privilèges dans Protected Users ou les marquer comme sensibles et non délégables. Séparer les comptes d'administration par niveau. Le graphe BloodHound avant/après qui confirme qu'aucun chemin ne subsiste reste à faire.
