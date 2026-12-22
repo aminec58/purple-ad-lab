@@ -7,6 +7,7 @@
 #   - crée ce qui manque, ne plante pas sur "existe déjà",
 #   - remet la baseline vulnérable en état (reset des mdp faibles,
 #     comptes réactivés, SPN/délégation/ACL reposés).
+# Les comptes leurres (S17, S18, S20) sont poses par setup-leurres.ps1, a lancer ensuite.
 Import-Module ActiveDirectory
 $ErrorActionPreference = "Stop"
 $dom = Get-ADDomain

@@ -90,7 +90,7 @@
   <rule id="100157" level="12">
     <if_sid>60103</if_sid>
     <field name="win.system.eventID">^4662$</field>
-    <field name="win.eventdata.objectName" type="pcre2">(?i)d4a9546a-6404-4a6e-8edf-452e0fcf1a1b</field>
+    <field name="win.eventdata.objectName" type="pcre2">(?i)f3bf003c-48a1-4455-95ea-ca8a2ef15326</field>
     <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
     <description>Compte leurre adm-sauvegarde lu par $(win.eventdata.subjectUserName) - enumeration de l'AD (BloodHound probable)</description>
     <mitre><id>T1087.002</id></mitre>

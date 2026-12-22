@@ -176,7 +176,7 @@ logsource:
 detection:
   selection:
     EventID: 4662
-    ObjectName|contains: 'd4a9546a-6404-4a6e-8edf-452e0fcf1a1b'
+    ObjectName|contains: 'f3bf003c-48a1-4455-95ea-ca8a2ef15326'
   filter:
     SubjectUserName|endswith: '$'
   condition: selection and not filter

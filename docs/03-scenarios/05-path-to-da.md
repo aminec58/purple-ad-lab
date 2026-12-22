@@ -92,9 +92,11 @@ Les règles sont dans `detection/wazuh-rules/path-to-da.xml`, avec l'équivalent
 - `100152` (niveau 3) : un 4799 par un compte utilisateur. `100153` (niveau 12) : quatre de ces 4799 en 20 secondes.
 - `100154` (niveau 3) : un pipe RPC ouvert sur `IPC$` (5145). `100155` (niveau 10) : quatre en 20 secondes, même compte et même IP.
 - `100156` (niveau 10) : un 1644 qui lit `nTSecurityDescriptor` pour un compte qui n'est pas un compte machine.
-- `100157` (niveau 12) : un 4662 (parent `60103`) dont `objectName` est l'objectGUID du leurre, `d4a9546a-6404-4a6e-8edf-452e0fcf1a1b`, par un compte qui n'est pas un compte machine.
+- `100157` (niveau 12) : un 4662 (parent `60103`) dont `objectName` est l'objectGUID du leurre, par un compte qui n'est pas un compte machine.
 
 Le durcissement supprime le chemin, donc le signal pourrait disparaître au rejeu, comme aux scénarios 2 et 3. D'où la dernière règle et son leurre. Le leurre, c'est `config/ad/s20-leurre-acl.ps1`, posé sur DC01 le 20 décembre : un compte désactivé, `adm-sauvegarde`, dans `OU=Services,OU=Lab`, avec une SACL d'audit en lecture pour Tout le monde. Un outil qui lit cet objet produit un 4662, même quand le chemin d'attaque a disparu.
+
+Le retour au snapshot du DC, en fin de scénario, a effacé ce leurre avec ceux des scénarios 2 et 3. J'ai donc écrit `config/ad/setup-leurres.ps1`, qui repose les trois. Recréer le compte change son objectGUID : la règle `100157` ne visait plus rien, je l'ai mise à jour et redéployée, et une lecture du leurre la déclenche de nouveau. Les nouveaux leurres sont maintenant dans le snapshot de référence du DC.
 
 Deux ratés avant d'y arriver. sshd n'avait pas redémarré sur DC01 après un arrêt forcé, le port 22 était refusé. Puis le premier lancement du script par SSH a bloqué : le shell SSH de DC01 est cmd, et il a pris le `&` de ma commande PowerShell pour un séparateur, PowerShell 5.1 ayant retiré mes guillemets. Je passe maintenant la commande en `-EncodedCommand`.
 
