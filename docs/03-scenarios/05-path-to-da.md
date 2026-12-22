@@ -41,7 +41,7 @@ Ensuite, `j.dupont` recevait « Connection reset » en SSH. CLIENT01, mise en pa
 
 La collecte retenue date du 18 décembre, de 10:09:01 à 10:09:08 : 312 objets en 3,7 secondes. Elle produit une archive `20261218100905_BloodHound.zip` et un cache `.bin` dont le nom est un texte en base64.
 
-![Collecte SharpHound sur CLIENT01 en session SSH de j.dupont](../images/s20-path-to-da/01-collecte-sharphound-client01.png)
+![Collecte SharpHound sur CLIENT01 en session SSH de j.dupont (relancée le 22 décembre à 11:23 pour la capture)](../images/s20-path-to-da/01-collecte-sharphound-client01.png)
 
 ## 2. Détection Wazuh avant remédiation
 
