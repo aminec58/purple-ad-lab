@@ -1,6 +1,8 @@
-# config/gpo/setup-audit-gpo.ps1 - S09
+# config/gpo/setup-audit-gpo.ps1 - S09 (complete le 23/11 pour le scenario 5)
 # Cree la GPO "PURPLELAB - Audit avance" et la lie au domaine + OU Domain Controllers.
 # A executer sur DC01 en admin du domaine. Idempotent (relancable).
+# Ajouts du 23/11 : acces a l'annuaire (4662), partage detaille (5145),
+# autres acces aux objets (4698), et sur DC01 seulement les recherches LDAP (1644).
 #Requires -Modules GroupPolicy, ActiveDirectory
 $ErrorActionPreference = 'Stop'
 
@@ -43,8 +45,11 @@ $sub = @(
   @('Audit Account Lockout',                '9217', 1),   # 4625 (verrouille)
   @('Audit Special Logon',                  '921b', 1),   # 4672
   @('Audit Process Creation',               '922b', 1),   # 4688
-  @('Audit User Account Management',        '9235', 3),   # 4720, 4738, 4740...
-  @('Audit Security Group Management',      '9237', 3),   # 4728, 4732, 4756
+  @('Audit User Account Management',        '9235', 3),   # 4720, 4738, 4740, 4798
+  @('Audit Security Group Management',      '9237', 3),   # 4728, 4732, 4756, 4799
+  @('Audit Other Object Access Events',     '9227', 1),   # 4698 (taches planifiees, scen. 4)
+  @('Audit Detailed File Share',            '9244', 3),   # 5145 (pipes IPC$ samr, srvsvc, lsarpc, scen. 5)
+  @('Audit Directory Service Access',       '923b', 3),   # 4662 (objets portant une SACL, scen. 5)
   @('Audit Directory Service Changes',      '923c', 1)    # 5136 (ACL/attributs, scen. 5)
 )
 $label = @{ 1 = 'Success'; 2 = 'Failure'; 3 = 'Success and Failure' }
@@ -74,5 +79,16 @@ foreach ($t in @($DomDN, $DcOU)) {
 }
 Set-GPLink -Guid $gpo.Id -Target $DcOU -Order 1 | Out-Null
 
+# 6. DC01 seulement, registre local (hors GPO) : journal des recherches LDAP,
+#    event 1644 dans le journal "Directory Service". Avec les seuils par defaut
+#    (10 000 objets visites), un domaine de quelques dizaines d'objets ne produit
+#    rien : seuils a 1 pour journaliser chaque recherche. Sans redemarrage.
+$ntds = 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS'
+Set-ItemProperty -Path "$ntds\Diagnostics" -Name '15 Field Engineering' -Value 5 -Type DWord
+foreach ($n in 'Expensive Search Results Threshold', 'Inefficient Search Results Threshold') {
+  New-ItemProperty -Path "$ntds\Parameters" -Name $n -Value 1 -PropertyType DWord -Force | Out-Null
+}
+New-ItemProperty -Path "$ntds\Parameters" -Name 'Search Time Threshold (msecs)' -Value 100 -PropertyType DWord -Force | Out-Null
+
 gpupdate /force | Out-Null
-Write-Host "OK - GPO '$GpoName' $guid (version $ver) liee a $DomDN et $DcOU" -ForegroundColor Green
+Write-Host "OK - GPO '$GpoName' $guid (version $ver) liee a $DomDN et $DcOU ; event 1644 actif sur DC01" -ForegroundColor Green
