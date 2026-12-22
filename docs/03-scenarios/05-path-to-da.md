@@ -147,9 +147,19 @@ Dans Threat Hunting, chaque alerte apparaît deux fois, avec le même horodatage
 
 Le défaut est visible dans le tableau : les règles de rafale se répètent. Une seule collecte produit 17 alertes `100156`. Un attribut qui ignore les répétitions pendant une fenêtre réglerait ça, je ne l'ai pas encore ajouté.
 
-Le graphe BloodHound avant/après reste à faire : il faut charger dans BloodHound CE le zip du 18 décembre et celui du 22, et comparer le chemin de `j.dupont` vers Domain Admin.
+Reste le critère de fin côté attaquant : le chemin doit avoir disparu du graphe. Sur Kali, BloodHound CE ne démarrait plus. PostgreSQL était passé en version 18 avec un cluster neuf, sans le compte ni la base de BloodHound, et neo4j exigeait un changement de mot de passe. `neo4j-admin` ne tournait pas non plus, Kali n'ayant que Java 25. J'ai recréé le compte et la base, puis changé le mot de passe de neo4j par une requête Cypher, avant de reporter le nouveau dans `/etc/bhapi/bhapi.json`.
 
-<!-- A COMPLETER : graphe BloodHound CE avant/après (zip du 18/12 et du 22/12) sur Kali ; attribut ignore sur les règles de rafale ; nettoyage de fin de S20 (logall_json à no, exclusion Defender, ACL j.dupont, anti-falsification sur CLIENT01) ; retour au snapshot clean-baseline-2026-11-23 du DC. -->
+J'ai ensuite importé le zip du 18 décembre, d'avant la remédiation, et demandé les plus courts chemins de `j.dupont` vers DC01. Le chemin est là : `j.dupont` est membre de Helpdesk, Helpdesk a `GenericAll` sur `svc-web`, et `svc-web` a `AllowedToDelegate` vers DC01.
+
+![Avant remédiation : j.dupont, Helpdesk, GenericAll sur svc-web, délégation vers DC01](../images/s20-path-to-da/11-bloodhound-chemin-avant.png)
+
+BloodHound ajoute les données importées à celles déjà présentes sans rien retirer. J'ai donc vidé le graphe avant d'importer le zip du 22 décembre. La même requête ne renvoie plus que l'appartenance au groupe Users de DC01, qui ne donne aucun droit d'administration. `j.dupont` est toujours dans Helpdesk, mais Helpdesk n'a plus aucun droit sur `svc-web`, et `svc-web` n'a plus de délégation.
+
+![Après remédiation : il ne reste que l'appartenance au groupe Users de DC01](../images/s20-path-to-da/12-bloodhound-chemin-apres.png)
+
+Les deux conditions de fin sont réunies : la nouvelle collecte est détectée, le leurre compris, et le chemin vers DC01 a disparu du graphe.
+
+<!-- A COMPLETER : attribut ignore sur les règles de rafale ; nettoyage de fin de S20 (logall_json à no, exclusion Defender, ACL j.dupont, anti-falsification sur CLIENT01) ; retour au snapshot clean-baseline-2026-11-23 du DC. -->
 
 ## Ce que j'ai appris
 
