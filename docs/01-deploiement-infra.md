@@ -187,6 +187,21 @@ Add-Computer -DomainName purplelab.local -Credential PURPLELAB\Administrateur -R
 | Jonction impossible, DNS en timeout | VM du DC éteinte | Démarrer `PurpleAD-DC` avant toute jonction |
 | Commandes collées en SSH tronquées | Caractères perdus au collage | Retaper la commande |
 
+### 6. Bureau à distance sur CLIENT01
+
+L'intrusion de bout en bout prévue ensuite commence par une connexion en bureau à distance avec un compte valide (T1078, T1021.001). J'ai donc ouvert le RDP sur CLIENT01 le 22 décembre avec `config/clients/setup-rdp-client01.ps1`. C'est une ouverture volontaire, réservée à ce lab isolé.
+
+Le script garde la NLA active, ajoute `j.dupont` au groupe local des utilisateurs du Bureau à distance et crée deux règles de pare-feu limitées à `10.10.10.0/24`. Je n'ai pas activé le groupe de règles intégré de Windows, qui n'a pas cette limite. L'option `-Verifier` relève l'état sans rien écrire, `-Retirer` referme tout.
+
+Sur CLIENT01, en administrateur local :
+
+```powershell
+.\setup-rdp-client01.ps1
+.\setup-rdp-client01.ps1 -Verifier
+```
+
+J'ai testé depuis l'hôte avec `mstsc`. Les premiers essais ont échoué : Windows proposait le compte de mon PC au lieu de `PURPLELAB\j.dupont`, et le 4625 de CLIENT01 donnait le code `0xc0000064`, compte inconnu. Avec le bon compte, la session s'est ouverte et a laissé un événement 1149 et un 4624 de type 10 venant de `10.10.10.1`. L'horloge de CLIENT01 avait aussi près de trois heures de retard après une pause de la VM : je l'ai recalée avant le test.
+
 ## Réalisation — KALI
 
 Machine d'attaque du lab, installée en dernier et **sans Internet** (réseau host-only) : l'ISO installeur de Kali embarque déjà la panoplie par défaut, pas besoin de `apt`.
