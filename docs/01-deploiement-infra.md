@@ -49,7 +49,7 @@ Première brique du lab : une forêt Active Directory `purplelab.local` sur Wind
 
 ### 1. Préparation (avant promotion)
 
-> ⚠️ Faire ces changements depuis la console VMware, pas en SSH : changer l'IP coupe la session.
+> **Attention.** Faire ces changements depuis la console VMware, pas en SSH : changer l'IP coupe la session.
 
 ```powershell
 $if = (Get-NetAdapter | ? Status -eq Up).Name
@@ -212,7 +212,7 @@ Machine d'attaque du lab, installée en dernier et **sans Internet** (réseau ho
 |---|---|
 | VM (VMware) | `PurpleAD-Kali` — 2 vCPU, 4 Go RAM, 40 Go, disque thin |
 | OS | Kali Linux 2026.3 (installeur `kali-linux-2026.3-installer-amd64.iso`) |
-| Réseau | **Custom : VMnet2 (Host-only)** — ⚠️ pas « Host-only » tout court (= VMnet1) ni NAT |
+| Réseau | **Custom : VMnet2 (Host-only)**, pas « Host-only » tout court (= VMnet1) ni NAT |
 | Hostname / IP | `kali` / `10.10.10.50` (statique) |
 | DNS | 10.10.10.10 (DC01) |
 | Compte local | `amin` (sudo) |
@@ -261,4 +261,28 @@ Les outils sont déjà présents. Pour mettre Kali à jour avant une campagne : 
 
 ### Étape suivante
 
-La VM `SIEM` (10.10.10.100, Wazuh all-in-one + serveur Velociraptor) et la télémétrie sont documentées dans [`02-telemetrie.md`](02-telemetrie.md). Après la validation d'ingestion : Sysmon sur le DC → snapshot `DC-ADDS-clean` → pose des vulnérabilités → snapshot `clean-baseline`.
+La télémétrie et les agents sont documentés dans [`02-telemetrie.md`](02-telemetrie.md). Après la validation d'ingestion : Sysmon sur le DC → snapshot `DC-ADDS-clean` → pose des vulnérabilités → snapshot `clean-baseline`.
+
+## Réalisation — SIEM
+
+La VM `PurpleAD-SIEM` héberge Wazuh 4.14 et le serveur Velociraptor 0.77.3, sur Ubuntu Server.
+
+Pendant l'installation, `ens33` échoue en configuration automatique : c'est normal, VMnet2 n'a pas de DHCP. L'adresse se saisit à la main.
+
+| Champ | Valeur |
+|---|---|
+| Sous-réseau | `10.10.10.0/24` |
+| Adresse | `10.10.10.100` |
+| Passerelle | *(vide, réseau isolé)* |
+| Serveur DNS | `10.10.10.10` |
+| Domaine de recherche | `purplelab.local` |
+
+![Adresse IPv4 statique du SIEM](images/s13-siem/s13-siem-03-ipv4-statique.png)
+
+Par défaut, l'installeur n'attribue à `/` que la moitié du disque de 80 Go : 39 Go restent libres dans le groupe de volumes LVM. À surveiller, puisque les index de Wazuh grossissent vite.
+
+![Partitionnement LVM proposé par l'installeur](images/s13-siem/s13-siem-04-stockage-lvm.png)
+
+La console Velociraptor répond sur `https://10.10.10.100:8889`, avec un certificat auto-signé.
+
+![Page d'accueil de Velociraptor](images/s13-siem/s13-siem-06-velociraptor-accueil.png)
