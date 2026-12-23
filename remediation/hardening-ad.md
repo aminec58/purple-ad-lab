@@ -1,6 +1,6 @@
 # Durcissement Active Directory
 
-Ce fichier regroupe les durcissements du lab, scénario par scénario. Les cinq premiers ont été appliqués puis vérifiés au rejeu : la détection se déclenche et l'attaque est bloquée ou limitée. Le détail de chaque rejeu, avec les captures, est dans les docs de [`docs/03-scenarios/`](../docs/03-scenarios/). Les faiblesses de départ sont posées par [`config/ad/setup-vulns.ps1`](../config/ad/setup-vulns.ps1).
+Ce fichier regroupe les durcissements du lab, scénario par scénario. Les cinq ont été appliqués puis vérifiés au rejeu : la détection se déclenche et l'attaque est bloquée ou limitée. Le détail de chaque rejeu, avec les captures, est dans les docs de [`docs/03-scenarios/`](../docs/03-scenarios/). Les faiblesses de départ sont posées par [`config/ad/setup-vulns.ps1`](../config/ad/setup-vulns.ps1).
 
 Entre deux scénarios, je reviens à l'AD vulnérable, puisque chaque scénario a besoin de sa faiblesse. Ces mesures ne sont donc pas toutes en place en même temps aujourd'hui. Elles seront reposées ensemble dans l'état durci final.
 
@@ -110,4 +110,4 @@ Sans l'ACE, un membre de Helpdesk ne peut plus réinitialiser le mot de passe de
 
 Supprimer le chemin supprime aussi le signal que la détection surveillait. J'ai donc posé un leurre, le compte désactivé `adm-sauvegarde` avec une SACL de lecture ([`config/ad/s20-leurre-acl.ps1`](../config/ad/s20-leurre-acl.ps1)). Au rejeu, la règle `100157` s'est déclenchée alors que le chemin n'existait plus.
 
-Pistes générales, pas toutes appliquées dans le lab. Revoir régulièrement les ACL et les délégations de l'annuaire, avec BloodHound côté défense : les mêmes chemins que l'attaquant verrait, mais lus avant lui. Mettre les comptes à privilèges dans Protected Users ou les marquer comme sensibles et non délégables. Séparer les comptes d'administration par niveau. Le graphe BloodHound avant/après qui confirme qu'aucun chemin ne subsiste reste à faire.
+Pistes générales, pas toutes appliquées dans le lab. Revoir régulièrement les ACL et les délégations de l'annuaire, avec BloodHound côté défense : les mêmes chemins que l'attaquant verrait, mais lus avant lui. Mettre les comptes à privilèges dans Protected Users ou les marquer comme sensibles et non délégables. Séparer les comptes d'administration par niveau. Le graphe BloodHound [avant et après](../docs/03-scenarios/05-path-to-da.md#5-rejeu) confirme que le chemin de `j.dupont` vers DC01 a disparu.

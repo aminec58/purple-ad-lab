@@ -7,7 +7,7 @@
 | Source et cible | Kali (10.10.10.50) et CLIENT01 (10.10.10.21) vers DC01 (10.10.10.10) |
 | Faiblesse exploitée | j.dupont est dans Helpdesk, qui a `GenericAll` sur `svc-web`, lui-même délégué vers `cifs/DC01` |
 | Date | 2 au 22 décembre 2026 |
-| État | Détection et remédiation validées au rejeu ; graphe BloodHound avant/après à faire |
+| État | Terminé : détection au rejeu et chemin supprimé, graphe BloodHound à l'appui |
 
 ## Résumé
 
@@ -161,8 +161,6 @@ BloodHound ajoute les données importées à celles déjà présentes sans rien 
 
 Les deux conditions de fin sont réunies : la nouvelle collecte est détectée, le leurre compris, et le chemin vers DC01 a disparu du graphe.
 
-<!-- A COMPLETER : attribut ignore sur les règles de rafale ; nettoyage de fin de S20 (logall_json à no, exclusion Defender, ACL j.dupont, anti-falsification sur CLIENT01) ; retour au snapshot clean-baseline-2026-11-23 du DC. -->
-
 ## Ce que j'ai appris
 
 Une découverte AD est bruyante côté DC, mais muette sans les bons audits. Les 4799, les 5145 et les 1644 étaient tous là, à condition d'avoir activé l'audit et abaissé les seuils LDAP avant. Sans cette préparation, la collecte de 312 objets n'aurait laissé presque aucune trace.
@@ -178,3 +176,11 @@ Le leurre redonne un signal quand le durcissement a supprimé le chemin. Après 
 Le Prefetch garde la preuve d'exécution même si l'outil est effacé. SharpHound, ses zip et son cache peuvent disparaître, `SHARPHOUND.EXE` reste dans le Prefetch avec ses trois heures de lancement. C'est une trace que Wazuh ne remonte pas avec ma configuration Sysmon.
 
 Une chasse qui interroge l'AD doit tourner là où il y a un client Velociraptor. Mon premier `ExpositionAD` supposait RSAT sur le DC, qui n'a pas de client. En ADSI, la même requête tourne sur un poste du domaine. Dernier détail : en SSH vers DC01, le shell est cmd et il mange le `&` d'une commande PowerShell, ce qui m'a coûté un blocage, d'où `-EncodedCommand`.
+
+## Limites
+
+- Les règles de rafale et `100156` se répètent pendant une même collecte. Il leur manque un attribut `ignore`.
+- `100156` se déclenche aussi quand un administrateur lit des ACL, comme mes propres scripts l'ont montré.
+- `100150` et `100151` reposent sur le nom d'origine du binaire et sur ses options. Un outil recompilé, avec d'autres options, leur échappe ; les traces côté DC restent.
+- La règle `100157` dépend de l'objectGUID du leurre : si le compte est recréé, il faut la mettre à jour.
+- Le chemin a été cartographié, pas exploité jusqu'au bout.
