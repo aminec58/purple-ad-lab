@@ -1,70 +1,78 @@
 # Lab AD Purple Team
 
-Lab de cybersécurité **Active Directory** orienté **Purple Team** : pour chaque technique d'attaque, on déroule la boucle complète **attaque → détection → chasse → remédiation → rejeu**. Projet unique et documenté, pensé pour le portfolio GitHub et le CV.
+[![Contrôles](https://github.com/aminec58/purple-ad-lab/actions/workflows/controles.yml/badge.svg?branch=main)](https://github.com/aminec58/purple-ad-lab/actions/workflows/controles.yml)
 
-> ⚠️ **Lab isolé, usage pédagogique uniquement.** Toutes les attaques sont menées dans un réseau VMware *host-only* fermé, sur des machines volontairement vulnérables. Rien de tout ceci ne doit viser un système réel.
+Un domaine Active Directory volontairement vulnérable, attaqué puis défendu. Chaque technique suit la même boucle : **attaque, détection, chasse, remédiation, rejeu**. Un scénario n'est terminé que si la détection se déclenche au rejeu et si la remédiation bloque ou limite l'attaque.
+
+Les cinq scénarios prévus sont terminés, du password spraying au chemin vers Domain Admin. Ils ont produit 19 règles Wazuh, des règles Sigma, 5 artefacts Velociraptor et 3 comptes leurres. Deux règles restent à valider, elles sont signalées dans le [catalogue des détections](detection/README.md).
+
+![Le chemin de j.dupont vers DC01 dans BloodHound, avant remédiation](docs/images/s20-path-to-da/11-bloodhound-chemin-avant.png)
+
+*Scénario 5, avant remédiation : un simple utilisateur a un chemin jusqu'au contrôleur de domaine. [Le même graphe après](docs/images/s20-path-to-da/12-bloodhound-chemin-apres.png) ne le montre plus.*
+
+> **Cadre.** Lab isolé, à usage pédagogique. Les attaques restent dans un réseau VMware host-only, sur des machines montées pour ça. Les mots de passe faibles visibles dans le dépôt sont volontaires.
+
+## Scénarios
+
+| # | Scénario | ATT&CK | Ce que Wazuh voyait sans règle dédiée | Après remédiation, au rejeu |
+|---|---|---|---|---|
+| 1 | [Password spraying](docs/03-scenarios/01-password-spraying.md) | [T1110.003](https://attack.mitre.org/techniques/T1110/003/) | Des échecs isolés, aucun lien entre les comptes visés | Alerte de niveau 12, plus aucun compte ne tombe |
+| 2 | [AS-REP roasting](docs/03-scenarios/02-asrep-roasting.md) | [T1558.004](https://attack.mitre.org/techniques/T1558/004/) | Rien | Alerte de niveau 15 sur le leurre, seul compte encore exposé |
+| 3 | [Kerberoasting](docs/03-scenarios/03-kerberoasting.md) | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) | Rien, une règle native de niveau 0 absorbe l'événement | Alerte de niveau 15 sur le leurre, tickets en AES environ 240 fois plus lents à casser |
+| 4 | [Pass-the-Hash et mouvement latéral](docs/03-scenarios/04-pass-the-hash.md) | [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | Une règle bruyante, de bas niveau, sur tous les logons NTLM | Alerte de niveau 12, l'ancien condensat ne donne plus accès |
+| 5 | [Chemin vers Domain Admin](docs/03-scenarios/05-path-to-da.md) | [T1087.002](https://attack.mitre.org/techniques/T1087/002/), [T1069](https://attack.mitre.org/techniques/T1069/) | Des règles génériques de niveau 3 | Collecte SharpHound détectée, leurre déclenché, chemin disparu du graphe |
+
+Chaque page raconte le scénario avec ses captures, les erreurs faites en route et les limites de la détection.
 
 ## Architecture
 
 ![Architecture du lab](docs/images/architecture.png)
 
-Réseau VMware **host-only** isolé — `10.10.10.0/24`, domaine `purplelab.local`.
+Domaine `purplelab.local`, réseau VMware host-only `10.10.10.0/24`, sans accès Internet.
 
-| VM        | Rôle                                   | OS                     | IP            |
-|-----------|----------------------------------------|------------------------|---------------|
-| DC        | AD DS + DNS (volontairement vulnérable)| Windows Server 2022    | 10.10.10.10   |
-| CLIENT01  | Poste joint au domaine                 | Windows 11 Pro         | 10.10.10.21   |
-| CLIENT02  | Poste joint au domaine                 | Windows 11 Pro         | 10.10.10.22   |
-| KALI      | Machine d'attaque                      | Kali Linux             | 10.10.10.50   |
-| SIEM      | Wazuh (SIEM) + Velociraptor (hunting)  | Ubuntu Server          | 10.10.10.100  |
+| Machine | Rôle | Système | Adresse |
+|---|---|---|---|
+| DC01 | Contrôleur de domaine et DNS | Windows Server 2022 | 10.10.10.10 |
+| CLIENT01 | Poste du domaine | Windows 11 Pro | 10.10.10.21 |
+| CLIENT02 | Poste du domaine | Windows 11 Pro | 10.10.10.22 |
+| KALI | Machine d'attaque | Kali Linux 2026.3 | 10.10.10.50 |
+| SIEM | Wazuh 4.14 et Velociraptor 0.77.3 | Ubuntu Server | 10.10.10.100 |
 
-Schéma détaillé : `docs/images/architecture.png` — plan complet dans [`docs/00-architecture.md`](docs/00-architecture.md).
+Wazuh surveille les journaux en continu : audit Windows avancé, PowerShell et Sysmon. Velociraptor sert à chercher ce que les journaux ne montrent pas, comme le Prefetch ou l'état de l'annuaire.
 
-## Prérequis
+## Ce qu'il y a dans le dépôt
 
-- VMware Workstation Pro
-- ISO : Windows Server 2022 (éval), Windows 11 (édition **Pro**, requise pour la jonction au domaine), Kali, Ubuntu Server
-- **Snapshot « clean baseline »** de chaque VM avant toute attaque
-- Détails d'installation et dimensionnement RAM/CPU : [`docs/01-deploiement-infra.md`](docs/01-deploiement-infra.md)
+| Dossier | Contenu |
+|---|---|
+| [`docs/`](docs/) | [Architecture et faiblesses](docs/00-architecture.md), [déploiement](docs/01-deploiement-infra.md), [télémétrie](docs/02-telemetrie.md), [scénarios](docs/03-scenarios/) |
+| [`detection/`](detection/README.md) | Règles Wazuh et Sigma, avec leur état de validation |
+| [`hunting/velociraptor/`](hunting/velociraptor/) | Un artefact de chasse par scénario |
+| [`remediation/`](remediation/hardening-ad.md) | Durcissements appliqués et leur effet au rejeu |
+| [`config/`](config/) | Scripts de vulnérabilisation et de leurres, GPO d'audit, configuration Sysmon |
 
-## Télémétrie activée
+Les commandes d'attaque sont dans la page de chaque scénario.
 
-Sans ces sources, les attaques sont invisibles dans le SIEM (voir [`docs/02-telemetrie.md`](docs/02-telemetrie.md)) :
+## Reproduire le lab
 
-- Audit avancé Windows : Kerberos (4768/4769/4771), création de processus (4688), gestion des comptes, logon
-- PowerShell Script Block + Module Logging
-- Sysmon (config SwiftOnSecurity) sur les postes
-- **Vérifier l'ingestion Wazuh de ces trois sources avant de commencer** (étape bloquante)
+Il faut VMware Workstation Pro et les images de Windows Server 2022, Windows 11 Pro, Ubuntu Server et Kali. Avec 16 Go de RAM, les machines s'allument par vagues ; 32 Go permettent de tout lancer ensemble ([dimensionnement](docs/01-deploiement-infra.md#dimensionnement-conseillé)).
 
-## Scénarios
+1. Monter les machines en suivant le [déploiement](docs/01-deploiement-infra.md).
+2. Activer la [télémétrie](docs/02-telemetrie.md) et vérifier que les événements arrivent dans Wazuh. Sans cette étape, les attaques ne laissent rien à analyser.
+3. Prendre un snapshot de chaque machine.
+4. Sur DC01, lancer [`setup-vulns.ps1`](config/ad/setup-vulns.ps1) puis [`setup-leurres.ps1`](config/ad/setup-leurres.ps1).
+5. Reporter dans la règle `100157` l'objectGUID affiché par `setup-leurres.ps1`, puis charger les [règles Wazuh](detection/README.md#déployer-les-règles-wazuh).
+6. Prendre un nouveau snapshot et commencer par le [scénario 1](docs/03-scenarios/01-password-spraying.md).
 
-Un scénario n'est « fini » que si **la détection se déclenche au rejeu** ET **la remédiation bloque ou limite l'attaque**.
+## Reste à faire
 
-| # | Scénario                              | MITRE ATT&CK | Outil(s)                      | Détection Wazuh | Requête Velociraptor | Règle ajoutée | Remédiation |
-|---|---------------------------------------|--------------|-------------------------------|-----------------|----------------------|---------------|-------------|
-| 1 | [Password spraying](docs/03-scenarios/01-password-spraying.md) | T1110.003 | CrackMapExec / nxc            | `60122`/`60204` partiels, 4771 non traité | `Custom.PurpleLab.PasswordSpray` | `100101` `100110` `100111` | Verrouillage 5/30 min, longueur 14 + complexité, double reset |
-| 2 | [AS-REP roasting](docs/03-scenarios/02-asrep-roasting.md)       | T1558.004 | Impacket GetNPUsers / Rubeus  | aucune native (4768 `preAuthType 0`) | `Custom.PurpleLab.ASREPRoast` | `100120` `100121` | Pré-auth rétablie, double reset, leurre `svc-legacy-backup` |
-| 3 | [Kerberoasting](docs/03-scenarios/03-kerberoasting.md)          | T1558.003 | Rubeus / GetUserSPNs          | aucune native (4769 réseau avalé par `92651`) | `Custom.PurpleLab.Kerberoast` | `100130` `100131` `100132` | AES seul + mdp aléatoire 32 car., leurre SPN `svc-mssql-legacy` |
-| 4 | [Pass-the-Hash + latéral](docs/03-scenarios/04-pass-the-hash.md)| T1550.002 | Mimikatz + nxc                | `92652` bruyant (jamais au niveau 12), 4698 (atexec) non audité | `Custom.PurpleLab.PassTheHash` (Prefetch) | `100140` validée, `100141` `100142` à revalider | Mot de passe administrateur local unique par poste (effet LAPS), `LocalAccountTokenFilterPolicy` à 0 |
-| 5 | [Chemin → Domain Admin](docs/03-scenarios/05-path-to-da.md)     | T1087     | BloodHound / SharpHound       | _à compléter_ | _à compléter_ | _à compléter_ | Nettoyage ACL, tiering, moindre privilège |
+- Valider les règles `100141` (accès à LSASS) et `100142` (tâche planifiée), jamais déclenchées au rejeu.
+- Réduire les répétitions des règles de rafale du scénario 5.
+- Enchaîner une intrusion complète, qui commencera par une session en bureau à distance sur CLIENT01.
 
-## Structure du dépôt
+## Auteur
 
-```
-purple-ad-lab/
-├── docs/            # architecture, déploiement, télémétrie, scénarios
-├── config/          # sysmon, wazuh, velociraptor, gpo (versions ASSAINIES, sans secrets)
-├── detection/       # règles Sigma + règles Wazuh dérivées
-├── hunting/         # artefacts / requêtes VQL Velociraptor
-├── attack/          # commandes d'attaque reproductibles
-└── remediation/     # durcissement AD
-```
+Amine Cherif, BUT Réseaux et Télécommunications, parcours Cybersécurité (IUT d'Auxerre). [GitHub](https://github.com/aminec58), [LinkedIn](https://www.linkedin.com/in/cherif-amine)
 
-## Avancement
+Autres labs : [home_soc](https://github.com/aminec58/home_soc) (SOC complet) et [ot-soc-lab](https://github.com/aminec58/ot-soc-lab) (détection sur un réseau industriel).
 
-- [x] Infra déployée + snapshots baseline
-- [x] DC vulnérabilisé + documenté
-- [x] Télémétrie activée et ingestion Wazuh validée
-- [x] Wazuh + Velociraptor opérationnels
-- [ ] Scénarios 1 → 5 bouclés (4/5 validés au rejeu : 1, 2, 3, 4 ; scénario 5 à venir)
-- [ ] README final complété
+Code et documentation sous [licence MIT](LICENSE).
