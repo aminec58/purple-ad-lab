@@ -63,7 +63,7 @@ La plupart de ces événements n'ont déclenché aucune règle, donc ils n'ont j
 
 Ce que Wazuh ne voit pas, c'est le disque et l'état de l'annuaire. J'ai préparé l'artefact `hunting/velociraptor/Custom.PurpleLab.PathToDA.yaml`, avec trois sources. `LootBloodHound` cherche les archives `*_BloodHound.zip` et les caches `.bin` au nom en base64, avec leur SHA256 et le contenu du zip. `ExecutionSharpHound` cherche l'exécution dans le Prefetch et l'Amcache, même si le binaire a été supprimé. `ExpositionAD` liste les comptes avec délégation et les droits d'écriture accordés à des principaux non administrateurs : c'est la source qui doit montrer le chemin Helpdesk vers `svc-web`.
 
-Je l'avais d'abord écrite avec le module ActiveDirectory, pour la lancer sur DC01. Ça ne tenait pas : DC01 n'a pas de client Velociraptor, et CLIENT01 n'a pas RSAT. Je l'ai réécrite en ADSI et .NET (un `DirectorySearcher` pour les comptes, la DACL lue par `ObjectSecurity`). Elle tourne en SYSTEM sur n'importe quel poste du domaine, donc sur CLIENT01.
+Je l'avais d'abord écrite avec le module ActiveDirectory, ce qui la limitait à DC01 : CLIENT01 n'a pas RSAT. Je l'ai réécrite en ADSI et .NET (un `DirectorySearcher` pour les comptes, la DACL lue par `ObjectSecurity`). Elle tourne en SYSTEM sur n'importe quel poste du domaine, donc sur CLIENT01.
 
 À l'import, Velociraptor a signalé un avertissement : une variable VQL nommée `prefetch` masquait le plugin du même nom. Je l'ai renommée `hits_prefetch`. Autre péripétie, le navigateur intégré refusait le certificat auto-signé de Velociraptor, j'ai donc fait la collecte dans Brave.
 
@@ -175,7 +175,7 @@ Le leurre redonne un signal quand le durcissement a supprimé le chemin. Après 
 
 Le Prefetch garde la preuve d'exécution même si l'outil est effacé. SharpHound, ses zip et son cache peuvent disparaître, `SHARPHOUND.EXE` reste dans le Prefetch avec ses trois heures de lancement. C'est une trace que Wazuh ne remonte pas avec ma configuration Sysmon.
 
-Une chasse qui interroge l'AD doit tourner là où il y a un client Velociraptor. Mon premier `ExpositionAD` supposait RSAT sur le DC, qui n'a pas de client. En ADSI, la même requête tourne sur un poste du domaine. Dernier détail : en SSH vers DC01, le shell est cmd et il mange le `&` d'une commande PowerShell, ce qui m'a coûté un blocage, d'où `-EncodedCommand`.
+Une chasse qui interroge l'AD ne devrait pas dépendre de RSAT. Mon premier `ExpositionAD` utilisait le module ActiveDirectory, absent des postes. En ADSI, la même requête tourne sur n'importe quel poste du domaine. Dernier détail : en SSH vers DC01, le shell est cmd et il mange le `&` d'une commande PowerShell, ce qui m'a coûté un blocage, d'où `-EncodedCommand`.
 
 ## Limites
 
