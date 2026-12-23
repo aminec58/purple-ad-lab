@@ -56,18 +56,17 @@ falsepositives:
   - Quasi aucun
 level: high
 ---
-title: BloodHound - enumeration des groupes locaux d'un controleur de domaine
-id: 637f22a8-2f42-414c-9477-95df090affc6
+title: BloodHound - groupe local enumere (regle de base)
+id: 5e1f795a-1e2f-4c75-960e-414b523bec3c
+name: groupe_local_enumere
 status: experimental
-description: |
-  Rafale d'evenements 4799 (groupe local enumere) par le meme compte utilisateur,
-  plus de 3 en 20 secondes. SharpHound et bloodhound-python interrogent tous les
-  groupes Builtin du DC en moins d'une seconde.
+description: Evenement unitaire, utilise par la correlation qui suit.
 references:
   - https://attack.mitre.org/techniques/T1069/001/
   - https://attack.mitre.org/techniques/T1087/002/
 author: aminec58
 date: 2026-12-18
+modified: 2026-12-23
 tags:
   - attack.discovery
   - attack.t1069.001
@@ -80,25 +79,52 @@ detection:
     EventID: 4799
   filter:
     SubjectUserName|endswith: '$'
-  condition: selection and not filter | count() by SubjectUserName > 3
-  timeframe: 20s
+  condition: selection and not filter
+falsepositives:
+  - Outils d'administration qui listent les groupes (lusrmgr, scripts d'inventaire)
+level: low
+---
+title: BloodHound - enumeration des groupes locaux d'un controleur de domaine
+id: 637f22a8-2f42-414c-9477-95df090affc6
+status: experimental
+description: |
+  Rafale d'evenements 4799 (groupe local enumere) par le meme compte utilisateur,
+  plus de 3 en 20 secondes. SharpHound et bloodhound-python interrogent tous les
+  groupes Builtin du DC en moins d'une seconde.
+references:
+  - https://attack.mitre.org/techniques/T1069/001/
+  - https://attack.mitre.org/techniques/T1087/002/
+author: aminec58
+date: 2026-12-18
+modified: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1069.001
+  - attack.t1087.002
+correlation:
+  type: event_count
+  rules:
+    - groupe_local_enumere
+  group-by:
+    - SubjectUserName
+  timespan: 20s
+  condition:
+    gte: 4
 falsepositives:
   - Outils d'administration qui listent les groupes (lusrmgr, scripts d'inventaire)
 level: high
 ---
-title: BloodHound - rafale d'appels RPC sur IPC$
-id: b10b15f5-7ab6-41a6-8e68-3387fbe6600a
+title: BloodHound - pipe RPC ouvert sur IPC$ (regle de base)
+id: 362c161c-4619-4f90-920e-48607ddcd03e
+name: pipe_rpc_ipc
 status: experimental
-description: |
-  Plus de 3 acces en 20 secondes aux pipes RPC de IPC$ (5145 : samr, srvsvc,
-  lsarpc, wkssvc, winreg, NETLOGON) par le meme compte utilisateur depuis la
-  meme IP. C'est l'enumeration des sessions et des administrateurs locaux de
-  la collecte BloodHound.
+description: Evenement unitaire, utilise par la correlation qui suit.
 references:
   - https://attack.mitre.org/techniques/T1087/002/
   - https://attack.mitre.org/techniques/T1049/
 author: aminec58
 date: 2026-12-18
+modified: 2026-12-23
 tags:
   - attack.discovery
   - attack.t1087.002
@@ -119,8 +145,39 @@ detection:
       - 'NETLOGON'
   filter:
     SubjectUserName|endswith: '$'
-  condition: selection and not filter | count() by SubjectUserName, IpAddress > 3
-  timeframe: 20s
+  condition: selection and not filter
+falsepositives:
+  - Consoles d'administration et outils d'inventaire qui ouvrent ces pipes en rafale
+level: low
+---
+title: BloodHound - rafale d'appels RPC sur IPC$
+id: b10b15f5-7ab6-41a6-8e68-3387fbe6600a
+status: experimental
+description: |
+  Plus de 3 acces en 20 secondes aux pipes RPC de IPC$ (5145 : samr, srvsvc,
+  lsarpc, wkssvc, winreg, NETLOGON) par le meme compte utilisateur depuis la
+  meme IP. C'est l'enumeration des sessions et des administrateurs locaux de
+  la collecte BloodHound.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+  - https://attack.mitre.org/techniques/T1049/
+author: aminec58
+date: 2026-12-18
+modified: 2026-12-23
+tags:
+  - attack.discovery
+  - attack.t1087.002
+  - attack.t1049
+correlation:
+  type: event_count
+  rules:
+    - pipe_rpc_ipc
+  group-by:
+    - SubjectUserName
+    - IpAddress
+  timespan: 20s
+  condition:
+    gte: 4
 falsepositives:
   - Consoles d'administration et outils d'inventaire qui ouvrent ces pipes en rafale
 level: medium
