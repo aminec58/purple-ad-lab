@@ -5,7 +5,7 @@ description: Détecte un TGT Kerberos délivré à un compte dont la pré-authen
 author: Amine Cherif
 date: 2026-11-12
 tags:
-  - attack.credential_access
+  - attack.credential-access
   - attack.t1558.004
 logsource:
   product: windows
@@ -13,7 +13,7 @@ logsource:
 detection:
   selection:
     EventID: 4768
-    PreAuthType: '0'
+    PreAuthType: 0
     Status: '0x0'
   condition: selection
 falsepositives:
