@@ -6,9 +6,9 @@ Un domaine Active Directory volontairement vulnérable, attaqué puis défendu. 
 
 Les cinq scénarios prévus sont terminés, du password spraying au chemin vers Domain Admin. Ils ont produit 19 règles Wazuh, des règles Sigma, 5 artefacts Velociraptor et 3 comptes leurres. Deux règles restent à valider, elles sont signalées dans le [catalogue des détections](detection/README.md).
 
-![Le chemin de j.dupont vers DC01 dans BloodHound, avant remédiation](docs/images/s20-path-to-da/11-bloodhound-chemin-avant.png)
+![Chemins de j.dupont vers DC01, avant et après remédiation](docs/images/s20-path-to-da/13-chemin-avant-apres.svg)
 
-*Scénario 5, avant remédiation : un simple utilisateur a un chemin jusqu'au contrôleur de domaine. [Le même graphe après](docs/images/s20-path-to-da/12-bloodhound-chemin-apres.png) ne le montre plus.*
+*Scénario 5, schéma simplifié d'après les graphes BloodHound du lab. Captures d'origine : [avant](docs/images/s20-path-to-da/11-bloodhound-chemin-avant.png), [après](docs/images/s20-path-to-da/12-bloodhound-chemin-apres.png).*
 
 > **Cadre.** Lab isolé, à usage pédagogique. Les attaques restent dans un réseau VMware host-only, sur des machines montées pour ça. Les mots de passe faibles visibles dans le dépôt sont volontaires.
 

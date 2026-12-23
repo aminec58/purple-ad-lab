@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 604" font-family="'Segoe UI', Arial, Helvetica, sans-serif" role="img" aria-label="Chemins de j.dupont vers DC01 avant et après remédiation">
+<defs><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="#DC2626"/></marker><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker></defs>
+<rect width="1000" height="604" fill="#F8FAFC"/>
+<rect x="12" y="12" width="976" height="354" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+<text x="32" y="43" font-size="17" font-weight="700" fill="#B91C1C">Avant remédiation</text>
+<text x="32" y="64" font-size="13.5" fill="#475569">En rouge, le chemin qui mène au contrôle de DC01 depuis un simple utilisateur.</text>
+<path d="M130.9 210.2L337.2 148.3" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#s)"/>
+<rect x="196.4" y="168.0" width="77.2" height="22" fill="#FFFFFF"/>
+<text x="235.0" y="183.5" text-anchor="middle" font-size="13.5" font-weight="400" fill="#64748B">MemberOf</text>
+<path d="M392.0 140.0L606.0 140.0" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#s)"/>
+<rect x="461.4" y="129.0" width="77.2" height="22" fill="#FFFFFF"/>
+<text x="500.0" y="144.5" text-anchor="middle" font-size="13.5" font-weight="400" fill="#64748B">MemberOf</text>
+<path d="M660.9 147.8L867.2 209.7" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#s)" stroke-dasharray="5 4"/>
+<rect x="698.8" y="168.0" width="132.5" height="22" fill="#FFFFFF"/>
+<text x="765.0" y="183.5" text-anchor="middle" font-size="13.5" font-weight="400" fill="#64748B">LocalToComputer</text>
+<circle cx="365" cy="140" r="24" fill="#FEF9C3" stroke="#A16207" stroke-width="2"/>
+<g fill="#A16207"><circle cx="358" cy="134" r="4.5"/><path d="M350.5 150a7.5 8 0 0 1 15 0z"/></g>
+<g fill="#A16207"><circle cx="372" cy="134" r="4.5"/><path d="M364.5 150a7.5 8 0 0 1 15 0z"/></g>
+<text x="365" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Utilisateurs du domaine</text>
+<text x="365" y="107" text-anchor="middle" font-size="12.5" fill="#64748B">groupe</text>
+<circle cx="635" cy="140" r="24" fill="#FEF9C3" stroke="#A16207" stroke-width="2"/>
+<g fill="#A16207"><circle cx="628" cy="134" r="4.5"/><path d="M620.5 150a7.5 8 0 0 1 15 0z"/></g>
+<g fill="#A16207"><circle cx="642" cy="134" r="4.5"/><path d="M634.5 150a7.5 8 0 0 1 15 0z"/></g>
+<text x="635" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Users</text>
+<text x="635" y="107" text-anchor="middle" font-size="12.5" fill="#64748B">groupe local de DC01</text>
+<path d="M131.2 224.6L336.9 276.9" stroke="#DC2626" stroke-width="3" fill="none" marker-end="url(#r)"/>
+<rect x="196.4" y="240.0" width="77.2" height="22" fill="#FFFFFF"/>
+<text x="235.0" y="255.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#DC2626">MemberOf</text>
+<path d="M392.0 284.0L606.0 284.0" stroke="#DC2626" stroke-width="3" fill="none" marker-end="url(#r)"/>
+<rect x="453.5" y="273.0" width="93.0" height="22" fill="#FFFFFF"/>
+<text x="500.0" y="288.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#DC2626">GenericAll</text>
+<path d="M661.2 277.4L866.9 225.1" stroke="#DC2626" stroke-width="3" fill="none" marker-end="url(#r)"/>
+<rect x="690.9" y="240.0" width="148.3" height="22" fill="#FFFFFF"/>
+<text x="765.0" y="255.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#DC2626">AllowedToDelegate</text>
+<circle cx="365" cy="284" r="24" fill="#FEF9C3" stroke="#A16207" stroke-width="2"/>
+<g fill="#A16207"><circle cx="358" cy="278" r="4.5"/><path d="M350.5 294a7.5 8 0 0 1 15 0z"/></g>
+<g fill="#A16207"><circle cx="372" cy="278" r="4.5"/><path d="M364.5 294a7.5 8 0 0 1 15 0z"/></g>
+<text x="365" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Helpdesk</text>
+<text x="365" y="345" text-anchor="middle" font-size="12.5" fill="#64748B">groupe</text>
+<circle cx="635" cy="284" r="24" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+<g fill="#15803D"><circle cx="635" cy="278" r="4.5"/><path d="M627.5 294a7.5 8 0 0 1 15 0z"/></g>
+<text x="635" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">svc-web</text>
+<text x="635" y="345" text-anchor="middle" font-size="12.5" fill="#64748B">compte de service</text>
+<circle cx="105" cy="218" r="24" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+<g fill="#15803D"><circle cx="105" cy="212" r="4.5"/><path d="M97.5 228a7.5 8 0 0 1 15 0z"/></g>
+<text x="105" y="262" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">j.dupont</text>
+<text x="105" y="279" text-anchor="middle" font-size="12.5" fill="#64748B">utilisateur</text>
+<circle cx="895" cy="218" r="24" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2"/>
+<g fill="none" stroke="#B91C1C" stroke-width="2"><rect x="884" y="208" width="22" height="15" rx="2"/><path d="M895 223v5M889 228h12"/></g>
+<text x="895" y="262" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">DC01</text>
+<text x="895" y="279" text-anchor="middle" font-size="12.5" fill="#64748B">contrôleur de domaine</text>
+<rect x="12" y="382" width="976" height="210" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+<text x="32" y="413" font-size="17" font-weight="700" fill="#15803D">Après remédiation</text>
+<text x="32" y="434" font-size="13.5" fill="#475569">Il ne reste que l'appartenance au groupe Users, sans droit d'administration.</text>
+<path d="M132.0 488.0L336.0 488.0" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#s)"/>
+<rect x="196.4" y="477.0" width="77.2" height="22" fill="#FFFFFF"/>
+<text x="235.0" y="492.5" text-anchor="middle" font-size="13.5" font-weight="400" fill="#64748B">MemberOf</text>
+<path d="M392.0 488.0L606.0 488.0" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#s)"/>
+<rect x="461.4" y="477.0" width="77.2" height="22" fill="#FFFFFF"/>
+<text x="500.0" y="492.5" text-anchor="middle" font-size="13.5" font-weight="400" fill="#64748B">MemberOf</text>
+<path d="M662.0 488.0L866.0 488.0" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#s)" stroke-dasharray="5 4"/>
+<rect x="698.8" y="477.0" width="132.5" height="22" fill="#FFFFFF"/>
+<text x="765.0" y="492.5" text-anchor="middle" font-size="13.5" font-weight="400" fill="#64748B">LocalToComputer</text>
+<circle cx="365" cy="488" r="24" fill="#FEF9C3" stroke="#A16207" stroke-width="2"/>
+<g fill="#A16207"><circle cx="358" cy="482" r="4.5"/><path d="M350.5 498a7.5 8 0 0 1 15 0z"/></g>
+<g fill="#A16207"><circle cx="372" cy="482" r="4.5"/><path d="M364.5 498a7.5 8 0 0 1 15 0z"/></g>
+<text x="365" y="532" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Utilisateurs du domaine</text>
+<text x="365" y="549" text-anchor="middle" font-size="12.5" fill="#64748B">groupe</text>
+<circle cx="635" cy="488" r="24" fill="#FEF9C3" stroke="#A16207" stroke-width="2"/>
+<g fill="#A16207"><circle cx="628" cy="482" r="4.5"/><path d="M620.5 498a7.5 8 0 0 1 15 0z"/></g>
+<g fill="#A16207"><circle cx="642" cy="482" r="4.5"/><path d="M634.5 498a7.5 8 0 0 1 15 0z"/></g>
+<text x="635" y="532" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Users</text>
+<text x="635" y="549" text-anchor="middle" font-size="12.5" fill="#64748B">groupe local de DC01</text>
+<circle cx="105" cy="488" r="24" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+<g fill="#15803D"><circle cx="105" cy="482" r="4.5"/><path d="M97.5 498a7.5 8 0 0 1 15 0z"/></g>
+<text x="105" y="532" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">j.dupont</text>
+<text x="105" y="549" text-anchor="middle" font-size="12.5" fill="#64748B">utilisateur</text>
+<circle cx="895" cy="488" r="24" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2"/>
+<g fill="none" stroke="#B91C1C" stroke-width="2"><rect x="884" y="478" width="22" height="15" rx="2"/><path d="M895 493v5M889 498h12"/></g>
+<text x="895" y="532" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">DC01</text>
+<text x="895" y="549" text-anchor="middle" font-size="12.5" fill="#64748B">contrôleur de domaine</text>
+</svg>
