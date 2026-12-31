@@ -286,3 +286,7 @@ Par défaut, l'installeur n'attribue à `/` que la moitié du disque de 80 Go : 
 La console Velociraptor répond sur `https://10.10.10.100:8889`, avec un certificat auto-signé.
 
 ![Page d'accueil de Velociraptor](images/s13-siem/s13-siem-06-velociraptor-accueil.png)
+
+---
+
+Précédent : [architecture](00-architecture.md) · [Documentation](README.md) · Suivant : [télémétrie](02-telemetrie.md)

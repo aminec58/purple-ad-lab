@@ -1,6 +1,14 @@
 # Scénario 1 : password spraying (T1110.003)
 
-Premier scénario du lab. L'attaque part de Kali (10.10.10.50) et vise le contrôleur de domaine DC01 (10.10.10.10) avec NetExec (`nxc`). Référence MITRE ATT&CK : [T1110.003, Password Spraying](https://attack.mitre.org/techniques/T1110/003/).
+[Accueil](../../README.md) · [Tous les scénarios](README.md) · Fichiers du scénario : [règles Wazuh](../../detection/wazuh-rules/password-spraying.xml), [règles Sigma](../../detection/sigma/password-spraying.yml), [artefact Velociraptor](../../hunting/velociraptor/Custom.PurpleLab.PasswordSpray.yaml), [durcissement](../../remediation/hardening-ad.md#scénario-1--politique-de-mots-de-passe-et-verrouillage)
+
+| | |
+|---|---|
+| Technique | [T1110.003](https://attack.mitre.org/techniques/T1110/003/), Password Spraying |
+| Outils | NetExec (`nxc`), Velociraptor |
+| Source et cible | Kali (10.10.10.50) vers DC01 (10.10.10.10) |
+| Faiblesse exploitée | `j.dupont` et `m.martin` partagent le mot de passe `Automne2026!`, sans verrouillage de compte |
+| État | Terminé : détection au rejeu et attaque bloquée |
 
 ## Le principe
 
@@ -182,3 +190,7 @@ Kerberos est le point faible de Wazuh sur cette technique : sans règle personna
 La corrélation se fait sur 5 minutes. Un spray très lent, par exemple un essai par compte toutes les dix minutes, passerait en dessous. Il faudrait une corrélation sur une durée plus longue, côté indexer.
 
 Les règles ne couvrent pas les 4768 en échec avec le code `0x6` (compte inexistant). Une énumération d'utilisateurs par Kerberos n'est donc pas détectée ici.
+
+---
+
+[Tous les scénarios](README.md) · Suivant : [2. AS-REP roasting](02-asrep-roasting.md)

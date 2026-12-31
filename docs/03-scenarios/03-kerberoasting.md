@@ -1,5 +1,7 @@
 # Scénario 3 : Kerberoasting
 
+[Accueil](../../README.md) · [Tous les scénarios](README.md) · Fichiers du scénario : [règles Wazuh](../../detection/wazuh-rules/kerberoasting.xml), [règles Sigma](../../detection/sigma/kerberoasting.yml), [artefact Velociraptor](../../hunting/velociraptor/Custom.PurpleLab.Kerberoast.yaml), [durcissement](../../remediation/hardening-ad.md#scénario-3--comptes-de-service-à-spn)
+
 | | |
 |---|---|
 | Technique | T1558.003, Steal or Forge Kerberos Tickets: Kerberoasting |
@@ -167,3 +169,7 @@ Enfin, deux erreurs de méthode m'ont coûté du temps : ne pas avoir noté quel
 - Le leurre n'est crédible que pour un attaquant pressé : il est récent, n'a jamais servi et n'appartient à aucun groupe.
 - Le DC n'a pas les mises à jour de 2026 qui changent le comportement par défaut de Kerberos vis-à-vis de RC4. Sur un DC à jour, `svc-web` aurait peut-être reçu de l'AES dès le départ.
 - Je n'ai pas testé Rubeus depuis un poste du domaine, ni une demande AES ciblée contre le leurre.
+
+---
+
+Précédent : [2. AS-REP roasting](02-asrep-roasting.md) · [Tous les scénarios](README.md) · Suivant : [4. Pass-the-Hash](04-pass-the-hash.md)

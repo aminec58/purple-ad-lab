@@ -1,5 +1,7 @@
 # Scénario 2 : AS-REP roasting
 
+[Accueil](../../README.md) · [Tous les scénarios](README.md) · Fichiers du scénario : [règles Wazuh](../../detection/wazuh-rules/asrep-roasting.xml), [règles Sigma](../../detection/sigma/asrep-roasting.yml), [artefact Velociraptor](../../hunting/velociraptor/Custom.PurpleLab.ASREPRoast.yaml), [durcissement](../../remediation/hardening-ad.md#scénario-2--pré-authentification-kerberos)
+
 | | |
 |---|---|
 | Technique | AS-REP Roasting, MITRE ATT&CK T1558.004 |
@@ -190,3 +192,7 @@ Le leurre peut être repéré par un attaquant attentif : compte jamais connect�
 La détection ne voit que la demande de ticket. Le cassage se fait hors ligne et reste invisible : si un compte exposé a un mot de passe faible, l'alerte arrive alors que le hash est déjà parti. D'où l'intérêt de contrôler régulièrement l'exposition, par exemple avec la source `Exposure` de l'artefact.
 
 Enfin, `impacket` demande du RC4 mais un attaquant peut demander de l'AES. La règle ne dépend pas du type de chiffrement, donc elle se déclencherait quand même, mais je ne l'ai pas testé.
+
+---
+
+Précédent : [1. Password spraying](01-password-spraying.md) · [Tous les scénarios](README.md) · Suivant : [3. Kerberoasting](03-kerberoasting.md)

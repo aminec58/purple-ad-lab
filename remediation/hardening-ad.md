@@ -111,3 +111,7 @@ Sans l'ACE, un membre de Helpdesk ne peut plus réinitialiser le mot de passe de
 Supprimer le chemin supprime aussi le signal que la détection surveillait. J'ai donc posé un leurre, le compte désactivé `adm-sauvegarde` avec une SACL de lecture ([`config/ad/s20-leurre-acl.ps1`](../config/ad/s20-leurre-acl.ps1)). Au rejeu, la règle `100157` s'est déclenchée alors que le chemin n'existait plus.
 
 Pistes générales, pas toutes appliquées dans le lab. Revoir régulièrement les ACL et les délégations de l'annuaire, avec BloodHound côté défense : les mêmes chemins que l'attaquant verrait, mais lus avant lui. Mettre les comptes à privilèges dans Protected Users ou les marquer comme sensibles et non délégables. Séparer les comptes d'administration par niveau. Le graphe BloodHound [avant et après](../docs/03-scenarios/05-path-to-da.md#5-rejeu) confirme que le chemin de `j.dupont` vers DC01 a disparu.
+
+---
+
+[Accueil](../README.md) · [Tous les scénarios](../docs/03-scenarios/README.md) · [Catalogue des détections](../detection/README.md)
