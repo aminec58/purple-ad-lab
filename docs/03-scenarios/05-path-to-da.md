@@ -1,5 +1,7 @@
 # Scénario 5 : Chemin vers Domain Admin (découverte BloodHound)
 
+[Accueil](../../README.md) · [Tous les scénarios](README.md) · Fichiers du scénario : [règles Wazuh](../../detection/wazuh-rules/path-to-da.xml), [règles Sigma](../../detection/sigma/path-to-da.yml), [artefact Velociraptor](../../hunting/velociraptor/Custom.PurpleLab.PathToDA.yaml), [durcissement](../../remediation/hardening-ad.md#scénario-5--acl-et-délégation-chemin-vers-domain-admin)
+
 | | |
 |---|---|
 | Technique | T1087.002, Account Discovery: Domain Account, et T1069, Permission Groups Discovery |
@@ -184,3 +186,7 @@ Une chasse qui interroge l'AD ne devrait pas dépendre de RSAT. Mon premier `Exp
 - `100150` et `100151` reposent sur le nom d'origine du binaire et sur ses options. Un outil recompilé, avec d'autres options, leur échappe ; les traces côté DC restent.
 - La règle `100157` dépend de l'objectGUID du leurre : si le compte est recréé, il faut la mettre à jour.
 - Le chemin a été cartographié, pas exploité jusqu'au bout.
+
+---
+
+Précédent : [4. Pass-the-Hash](04-pass-the-hash.md) · [Tous les scénarios](README.md) · Pour aller plus loin : [durcissement complet](../../remediation/hardening-ad.md)

@@ -107,3 +107,7 @@ dsacls (Get-ADUser svc-web).DistinguishedName /G "PURPLELAB\Helpdesk:GA"
 
 **Détection attendue.** Collecte **SharpHound** (requêtes LDAP massives, **4662** accès à l'objet) ; **5136** sur les ACL (`nTSecurityDescriptor`) de `svc-web` lors de la pose du droit.
 **Durcissement :** [scénario 5](../remediation/hardening-ad.md#scénario-5--acl-et-délégation-chemin-vers-domain-admin).
+
+---
+
+[Accueil](../README.md) · [Documentation](README.md) · Suivant : [déploiement](01-deploiement-infra.md)

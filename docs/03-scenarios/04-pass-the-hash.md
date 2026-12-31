@@ -1,5 +1,7 @@
 # Scénario 4 : Pass-the-Hash et mouvement latéral
 
+[Accueil](../../README.md) · [Tous les scénarios](README.md) · Fichiers du scénario : [règles Wazuh](../../detection/wazuh-rules/pass-the-hash.xml), [règles Sigma](../../detection/sigma/pass-the-hash.yml), [artefact Velociraptor](../../hunting/velociraptor/Custom.PurpleLab.PassTheHash.yaml), [durcissement](../../remediation/hardening-ad.md#scénario-4--comptes-administrateurs-locaux)
+
 | | |
 |---|---|
 | Technique | T1550.002, Use Alternate Authentication Material: Pass the Hash |
@@ -106,3 +108,7 @@ Enfin, Windows 11 protège LSASS par défaut. Le dump classique des sessions a �
 L'exécution à distance a nécessité de poser `LocalAccountTokenFilterPolicy` à 1, un défaut volontaire. Sur un poste laissé par défaut, le Pass-the-Hash d'un compte local autre que l'Administrateur intégré aurait été filtré par le contrôle de compte.
 
 La détection du mouvement latéral (tâche planifiée) et celle du dump LSASS ne sont pas encore prouvées au rejeu. La première demande de fiabiliser l'audit par GPO, la seconde un vrai accès à LSASS, par exemple après désactivation temporaire de sa protection, pour vérifier que l'ID 10 et la règle `100141` se déclenchent.
+
+---
+
+Précédent : [3. Kerberoasting](03-kerberoasting.md) · [Tous les scénarios](README.md) · Suivant : [5. Chemin vers Domain Admin](05-path-to-da.md)
